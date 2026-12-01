@@ -1,30 +1,29 @@
+map $host $maintenance_subject {
+    default "Diese Anwendung";
+    ~^(www\.)?kodierbox(-test)?\.iqb\.hu-berlin\.de$ "Die Kodierbox";
+}
+
 server {
-    listen       80;
-    server_name  localhost;
-
+    listen 80;
+    server_name _;
     client_max_body_size 0;
-
-    #access_log  /var/log/nginx/host.access.log  main;
+    charset utf-8;
+    add_header Cache-Control "no-store" always;
 
     location / {
-        root   /usr/share/nginx/html;
-        index  maintenance.html;
+        error_page 503 /_maintenance_response;
+        return 503;
     }
 
-    #error_page  404              /404.html;
+    location = /_maintenance_response {
+        internal;
+        alias /usr/share/nginx/html/maintenance.html;
+        default_type text/html;
+        sub_filter 'Diese Anwendung' $maintenance_subject;
+    }
 
-    # redirect server error pages to the static page /50x.html
-    #
-    #error_page   500 502 503 504  /50x.html;
-    #location = /50x.html {
-    #    root   /usr/share/nginx/html;
-    #}
-
-    # deny access to .htaccess files, if Apache's document root
-    # concurs with nginx's one
-    #
-    #location ~ /\.ht {
-    #    deny  all;
-    #}
-
+    location ~ ^/api(/|$) {
+        default_type application/json;
+        return 503 '{"statusCode":503,"message":"Service Unavailable"}';
+    }
 }
