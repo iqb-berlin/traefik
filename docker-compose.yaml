@@ -37,7 +37,7 @@ services:
       - application-network
 
   keycloak:
-    image: quay.io/keycloak/keycloak:26.4
+    image: quay.io/keycloak/keycloak:26.8.2
     restart: always
     depends_on:
       keycloak-db:
